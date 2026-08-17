@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elf Mail — Magical North Pole Pen Pal for Kids</title>
+  <meta name="description" content="Your child's very own elf pen pal from Santa's North Pole! Magical letters, games, certificates, and more." />
+  <meta name="keywords" content="elf pen pal, letters from north pole, santa letters, christmas app for kids, elf friend, christmas magic" />
+  <meta property="og:title" content="Elf Mail — Magical North Pole Pen Pal" />
+  <meta property="og:description" content="A magical Christmas pen pal app for kids" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #C41E3A;
+      --dark-red: #8B0000;
+      --green: #165B33;
+      --gold: #FFD700;
+      --dark: #050510;
+    }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: linear-gradient(135deg, #050510 0%, #0D1B2A 30%, #1a0a0a 60%, #0D1B2A 100%);
+      min-height: 100vh;
+      color: #f0f0f0;
+      overflow-x: hidden;
+    }
+
+    /* Snow */
+    .snow-container {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 100;
+      overflow: hidden;
+    }
+    .flake {
+      position: absolute; top: -20px;
+      color: white; opacity: 0.75;
+      animation: fall linear infinite;
+      font-size: 1em;
+      text-shadow: 0 0 4px rgba(200,240,255,0.8);
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 0.9; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Stars */
+    .star {
+      position: fixed; border-radius: 50%; background: white;
+      animation: twinkle ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; } 50% { opacity: 0.2; }
+    }
+
+    /* Lights */
+    .lights-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; align-items: flex-end; height: 28px; background: rgba(0,0,0,0.2);
+    }
+    .bulb {
+      width: 11px; height: 14px; border-radius: 50% 50% 40% 40%; flex-shrink: 0;
+      animation: twinkle ease-in-out infinite;
+      box-shadow: 0 0 6px 2px currentColor;
+    }
+    .wire { height: 2px; background: rgba(40,40,40,0.9); flex: 1; }
+
+    /* Layout */
+    main { position: relative; z-index: 10; padding-top: 36px; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 2rem 1rem;
+    }
+
+    .site-title {
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(255,215,0,0.5), 2px 2px 4px rgba(0,0,0,0.8);
+      letter-spacing: 4px;
+      animation: shimmer 3s ease infinite;
+      background: linear-gradient(135deg, #FFD700, #FFA500, #FF6B6B, #FFD700);
+      background-size: 200% 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .subtitle { color: #FCD34D; letter-spacing: 3px; text-transform: uppercase; font-size: 0.9rem; margin: 0.5rem 0 0.25rem; }
+    .tagline { color: #6B7280; font-size: 0.85rem; }
+
+    /* Letter */
+    .letter-wrap {
+      max-width: 640px; width: 100%; margin: 2rem auto;
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A, #FEF3C7);
+      border-radius: 18px; padding: 4px;
+      box-shadow: 0 0 40px rgba(255,215,0,0.2), 0 0 80px rgba(196,30,58,0.1);
+    }
+    .letter-inner {
+      background: linear-gradient(180deg, #FEF9E7, #FDF3C0);
+      border-radius: 14px; padding: 2rem;
+      position: relative; overflow: hidden;
+    }
+    .letter-inner::before {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(transparent, transparent 27px, rgba(196,30,58,0.07) 27px, rgba(196,30,58,0.07) 28px);
+      border-radius: inherit;
+    }
+    .letter-corner { position: absolute; font-size: 1.6rem; opacity: 0.3; color: #B91C1C; }
+    .letter-corner.tl { top: 10px; left: 14px; }
+    .letter-corner.tr { top: 10px; right: 14px; }
+    .letter-corner.bl { bottom: 10px; left: 14px; }
+    .letter-corner.br { bottom: 10px; right: 14px; }
+    .letter-heading { text-align: center; font-size: 0.7rem; font-weight: bold; color: #B91C1C; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 0.75rem; position: relative; z-index: 1; }
+    .letter-divider { border: none; border-top: 1px solid #FECACA; margin-bottom: 1rem; }
+    .letter-body { position: relative; z-index: 1; color: #92400E; font-size: 0.9rem; line-height: 1.8; }
+    .letter-body p { margin-bottom: 0.75rem; }
+    .letter-sig { text-align: right; margin-top: 0.5rem; }
+    .letter-sig .name { font-size: 1.1rem; font-weight: bold; color: #B91C1C; }
+    .letter-sig .role { font-size: 0.75rem; color: #92400E; }
+
+    /* Buttons */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 480px; width: 100%; margin: 0 auto; }
+    .btn-grid-sm { grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+    .btn {
+      display: block; text-align: center; text-decoration: none;
+      border-radius: 12px; padding: 1rem; font-weight: bold;
+      font-size: 1rem; cursor: pointer; transition: all 0.3s; border: none; font-family: inherit;
+    }
+    .btn-red {
+      background: linear-gradient(135deg, #C41E3A, #8B0000);
+      color: white; border: 1px solid rgba(255,215,0,0.2);
+      box-shadow: 0 4px 15px rgba(196,30,58,0.4);
+    }
+    .btn-red:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(196,30,58,0.6); }
+    .btn-green {
+      background: linear-gradient(135deg, #165B33, #0D3B22);
+      color: white; border: 1px solid rgba(255,215,0,0.2);
+      box-shadow: 0 4px 15px rgba(22,91,51,0.4);
+    }
+    .btn-green:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(22,91,51,0.6); }
+    .btn-gold {
+      background: linear-gradient(135deg, #FFD700, #FFA500);
+      color: #1a0a0a; font-weight: bold;
+      box-shadow: 0 4px 15px rgba(255,215,0,0.4);
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(255,215,0,0.6); }
+    .btn-sm { padding: 0.75rem 1rem; font-size: 0.9rem; }
+
+    .cta-label { color: #FCD34D; font-size: 1rem; margin-bottom: 1.25rem; font-weight: 500; }
+
+    /* Section */
+    section { padding: 4rem 1rem; }
+    .section-inner { max-width: 900px; margin: 0 auto; }
+    .section-title {
+      text-align: center; font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: bold; color: var(--gold);
+      text-shadow: 0 0 15px rgba(255,215,0,0.4);
+      margin-bottom: 0.75rem;
+    }
+    .section-sub { text-align: center; color: #9CA3AF; margin-bottom: 3rem; }
+
+    /* Card Grid */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: linear-gradient(135deg, rgba(13,27,42,0.95), rgba(26,10,10,0.95));
+      border: 1px solid rgba(196,30,58,0.25); border-radius: 16px;
+      padding: 1.5rem; text-align: center;
+      transition: transform 0.3s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .card:hover { transform: translateY(-4px); }
+    .card-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .card-title { font-size: 1rem; font-weight: bold; color: #FCD34D; margin-bottom: 0.5rem; }
+    .card-desc { font-size: 0.82rem; color: #9CA3AF; line-height: 1.6; }
+
+    /* Countdown */
+    .countdown-box {
+      background: linear-gradient(135deg, rgba(13,27,42,0.95), rgba(26,10,10,0.95));
+      border: 1px solid rgba(196,30,58,0.3); border-radius: 16px;
+      padding: 2.5rem; text-align: center; max-width: 520px; margin: 0 auto;
+    }
+    .countdown-title { font-size: 1.1rem; font-weight: bold; color: #FCD34D; margin-bottom: 1.25rem; }
+    .countdown-digits { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .digit-box {
+      background: linear-gradient(135deg, rgba(196,30,58,0.9), rgba(139,0,0,0.9));
+      border: 2px solid rgba(255,215,0,0.35); border-radius: 12px;
+      padding: 1rem 1.5rem; min-width: 76px; text-align: center;
+      box-shadow: 0 6px 20px rgba(196,30,58,0.3);
+    }
+    .digit-num { font-size: 2.2rem; font-weight: bold; font-family: monospace; color: white; }
+    .digit-label { font-size: 0.65rem; color: #FCD34D; text-transform: uppercase; letter-spacing: 1px; margin-top: 0.25rem; }
+
+    /* Inspiration */
+    .inspiration-box {
+      max-width: 640px; margin: 0 auto;
+      background: linear-gradient(135deg, rgba(13,27,42,0.95), rgba(26,10,10,0.95));
+      border: 1px solid rgba(255,215,0,0.3); border-radius: 16px;
+      padding: 2.5rem; text-align: center; position: relative;
+    }
+    .quote-mark { position: absolute; font-size: 3rem; opacity: 0.12; color: var(--gold); }
+    .quote-mark.open { top: 8px; left: 16px; }
+    .quote-mark.close { bottom: 8px; right: 16px; }
+    .inspiration-text { font-size: clamp(1rem, 2.5vw, 1.25rem); color: #FEF3C7; font-style: italic; line-height: 1.7; position: relative; z-index: 1; }
+    .inspiration-credit { font-size: 0.75rem; color: #FCD34D; margin-top: 0.75rem; }
+
+    /* Steps */
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+    .step { text-align: center; }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, #C41E3A, #8B0000);
+      color: white; font-size: 1.3rem; font-weight: bold;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;
+    }
+    .step-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .step-title { font-size: 1rem; font-weight: bold; color: #FCD34D; margin-bottom: 0.5rem; }
+    .step-desc { font-size: 0.82rem; color: #9CA3AF; line-height: 1.6; }
+
+    /* Parent Box */
+    .parent-box {
+      max-width: 700px; margin: 0 auto;
+      background: linear-gradient(135deg, rgba(13,27,42,0.95), rgba(26,10,10,0.95));
+      border: 1px solid rgba(196,30,58,0.3); border-radius: 16px; padding: 2.5rem; text-align: center;
+    }
+    .parent-features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.5rem 0; }
+    .parent-feature { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: #9CA3AF; }
+
+    /* Final CTA */
+    .final-cta { text-align: center; padding: 5rem 1rem; }
+    .final-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: bold; color: var(--gold); text-shadow: 0 0 15px rgba(255,215,0,0.4); margin-bottom: 1rem; }
+    .final-desc { color: #9CA3AF; font-size: 1rem; margin-bottom: 2rem; }
+    .pulse { animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 15px rgba(255,215,0,0.3); } 50% { box-shadow: 0 0 35px rgba(255,215,0,0.6); } }
+
+    /* Footer */
+    footer {
+      padding: 2.5rem 1rem; text-align: center;
+      border-top: 1px solid rgba(139,0,0,0.3);
+    }
+    footer .copy { color: #4B5563; font-size: 0.78rem; margin-top: 0.75rem; }
+    footer .links { display: flex; justify-content: center; gap: 1.5rem; font-size: 0.75rem; color: #4B5563; margin-top: 1rem; flex-wrap: wrap; }
+    footer .links a { color: #4B5563; text-decoration: none; transition: color 0.2s; }
+    footer .links a:hover { color: #FCD34D; }
+
+    /* Float */
+    .float { animation: float 4s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .bounce { animation: bounce 2s ease-in-out infinite; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    @media (max-width: 600px) {
+      .btn-grid { grid-template-columns: 1fr; }
+      .parent-features { grid-template-columns: repeat(2, 1fr); }
+      .digit-box { min-width: 58px; padding: 0.75rem 1rem; }
+      .digit-num { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Snow -->
+<div class="snow-container" id="snow"></div>
+
+<!-- Lights Top -->
+<div class="lights-bar" id="lights-top"></div>
+
+<!-- Stars -->
+<div id="stars"></div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="float" style="font-size:5rem;margin-bottom:0.5rem;">🎄</div>
+    <div style="font-size:2.5rem;margin-bottom:0.5rem;">🧊 🏔️ ❄️</div>
+
+    <div class="site-title">Elf Mail</div>
+    <div class="subtitle">✦ Magical Letters from the North Pole ✦</div>
+    <div class="tagline">Where every child has a real elf friend</div>
+
+    <!-- Welcome Letter -->
+    <div class="letter-wrap">
+      <div class="letter-inner">
+        <span class="letter-corner tl">❅</span>
+        <span class="letter-corner tr">❅</span>
+        <span class="letter-corner bl">❅</span>
+        <span class="letter-corner br">❅</span>
+
+        <div class="letter-heading">📬 A Letter Delivered By Magic ✈️</div>
+        <hr class="letter-divider" />
+
+        <div class="letter-body">
+          <p>🧝 <em>Dear Wonderful Friend,</em></p>
+          <p>My name is <strong>Jingle</strong>, and I am writing to you all the way from the
+          North Pole! ❄️ Santa told me that somewhere out there is the most wonderful,
+          kind-hearted child who might want to be my pen pal.</p>
+          <p>Here at the North Pole, we are VERY busy getting ready for Christmas —
+          the reindeer are practicing their flying 🦌, the workshop is full of the most
+          amazing surprises 🎁, and the Northern Lights are dancing just for you! ✨</p>
+          <p>I would love more than anything to become your very own elf pen pal.
+          Will you write back to me? I have so many stories to share! 🎄</p>
+          <div class="letter-sig">
+            <div style="font-size:0.85rem;color:#92400E;font-style:italic;">With Christmas magic &amp; warm hugs,</div>
+            <div class="name">Jingle the Elf 🧝</div>
+            <div class="role">Chief Toy Tester, Santa's Workshop</div>
+            <div class="role">📍 The North Pole, NP1 ELVES</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:1.3rem;margin:0.5rem 0 1.5rem;">🎄 ⭐ 🎅 ⭐ 🎄</div>
+
+    <!-- Buttons -->
+    <p class="cta-label">✨ Begin Your Magical North Pole Friendship ✨</p>
+    <div class="btn-grid">
+      <a href="/kid/register" class="btn btn-red">🧝 I'm a Kid — Start Here!</a>
+      <a href="/kid/login" class="btn btn-green">❄️ Kid Login</a>
+    </div>
+    <div class="btn-grid btn-grid-sm">
+      <a href="/parent/login" class="btn btn-gold btn-sm">👨‍👩‍👧 Parent Login</a>
+      <a href="/parent/register" class="btn btn-gold btn-sm">👨‍👩‍👦 Parent Register</a>
+    </div>
+
+    <div style="margin-top:2.5rem;color:#6B7280;font-size:0.8rem;" class="bounce">↓<br/>Discover the magic below</div>
+  </section>
+
+  <!-- FEATURES -->
+  <section>
+    <div class="section-inner">
+      <h2 class="section-title">✨ The Magic Awaits ✨</h2>
+      <p class="section-sub">A world of Christmas wonder designed just for children</p>
+      <div class="card-grid">
+        <div class="card"><div class="card-icon">💌</div><div class="card-title">Magical Letters</div><div class="card-desc">Exchange enchanting letters with your very own elf pen pal from Santa's workshop.</div></div>
+        <div class="card"><div class="card-icon">🧝</div><div class="card-title">20 Unique Elves</div><div class="card-desc">Choose from 20 magical elves — each with their own personality and Christmas job!</div></div>
+        <div class="card"><div class="card-icon">🎮</div><div class="card-title">Christmas Games</div><div class="card-desc">Play 10+ magical games — spot the difference, memory match, mazes, and more!</div></div>
+        <div class="card"><div class="card-icon">🏆</div><div class="card-title">Certificates</div><div class="card-desc">Earn and print official North Pole certificates — Santa's Nice List and more!</div></div>
+        <div class="card"><div class="card-icon">🎬</div><div class="card-title">Elf Videos</div><div class="card-desc">Watch magical videos from the North Pole — elves at work, reindeer flying, and more!</div></div>
+        <div class="card"><div class="card-icon">⏳</div><div class="card-title">Countdown</div><div class="card-desc">Watch the magical countdown to Christmas morning tick down — day by day!</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section>
+    <div class="countdown-box">
+      <div class="countdown-title">🎄 Until Christmas Morning 🎄</div>
+      <div class="countdown-digits">
+        <div class="digit-box"><div class="digit-num" id="cd-days">--</div><div class="digit-label">Days</div></div>
+        <div class="digit-box"><div class="digit-num" id="cd-hours">--</div><div class="digit-label">Hours</div></div>
+        <div class="digit-box"><div class="digit-num" id="cd-mins">--</div><div class="digit-label">Minutes</div></div>
+        <div class="digit-box"><div class="digit-num" id="cd-secs">--</div><div class="digit-label">Seconds</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSPIRATION -->
+  <section>
+    <div class="inspiration-box">
+      <span class="quote-mark open">❝</span>
+      <span class="quote-mark close">❞</span>
+      <div style="font-size:2rem;margin-bottom:0.75rem;">⭐</div>
+      <div class="inspiration-text" id="inspiration-text">Kindness is the real Christmas magic.</div>
+      <div class="inspiration-credit">— The North Pole</div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section>
+    <div class="section-inner">
+      <h2 class="section-title">🎄 How the Magic Works 🎄</h2>
+      <div class="steps-grid" style="margin-top:2.5rem;">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-icon">🧝</div>
+          <div class="step-title">Choose Your Elf</div>
+          <div class="step-desc">Pick your very own elf pen pal from 20 magical elves at the North Pole.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-icon">✉️</div>
+          <div class="step-title">Write a Letter</div>
+          <div class="step-desc">Send a letter to your elf and watch the magic happen — a reply arrives by enchanted mail!</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-icon">🎁</div>
+          <div class="step-title">Earn Rewards</div>
+          <div class="step-desc">Collect certificates, badges, and unlock special North Pole surprises!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARENTS -->
+  <section>
+    <div class="parent-box">
+      <div style="font-size:3rem;margin-bottom:1rem;">👨‍👩‍👧‍👦</div>
+      <h2 style="font-size:1.5rem;font-weight:bold;color:#FCD34D;margin-bottom:1rem;">For Parents</h2>
+      <p style="color:#9CA3AF;line-height:1.7;margin-bottom:1rem;">Full control, complete transparency, and flexible subscriptions. View every letter, manage multiple children, and keep your child's magical experience safe and wonderful.</p>
+      <div class="parent-features">
+        <div class="parent-feature"><span style="font-size:1.5rem;">🔒</span>Safe &amp; Secure</div>
+        <div class="parent-feature"><span style="font-size:1.5rem;">👁️</span>Full Monitoring</div>
+        <div class="parent-feature"><span style="font-size:1.5rem;">💳</span>Flexible Plans</div>
+        <div class="parent-feature"><span style="font-size:1.5rem;">👶</span>Multi-Child</div>
+      </div>
+      <a href="/parent/register" class="btn btn-gold" style="display:inline-block;padding:0.9rem 2.5rem;max-width:280px;">🎅 Create Parent Account</a>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <div class="final-cta">
+    <div class="float" style="font-size:4rem;margin-bottom:1rem;">🎅</div>
+    <div class="final-title">Ready for the Magic?</div>
+    <div class="final-desc">Join thousands of children who already have a magical elf pen pal!</div>
+    <a href="/kid/register" class="btn btn-red pulse" style="display:inline-block;padding:1.1rem 3rem;font-size:1.15rem;max-width:360px;">🌟 Start My North Pole Adventure!</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div style="font-size:1.5rem;">🎄 ⭐ 🎄</div>
+    <div class="copy">© 2024 Elf Mail — Magical North Pole Pen Pal for Kids</div>
+    <div class="copy">Safe · Magical · Family-Friendly · Ages 3–12</div>
+    <div class="links">
+      <a href="/parent/login">Parent Portal</a>
+      <span>•</span>
+      <a href="/kid/login">Kid Login</a>
+      <span>•</span>
+      <a href="#">Privacy Policy</a>
+      <span>•</span>
+      <a href="#">Terms</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+  // ---- SNOW ----
+  (function(){
+    const chars = ['❄','❅','❆','✦','✧','·','•'];
+    const container = document.getElementById('snow');
+    for(let i=0;i<38;i++){
+      const el = document.createElement('span');
+      el.textContent = chars[Math.floor(Math.random()*chars.length)];
+      el.classList.add('flake');
+      Object.assign(el.style, {
+        left: Math.random()*100+'%',
+        fontSize: (0.6+Math.random()*1.2)+'em',
+        animationDuration: (6+Math.random()*10)+'s',
+        animationDelay: (Math.random()*10)+'s',
+        color: 'white',
+      });
+      container.appendChild(el);
+    }
+  })();
+
+  // ---- STARS ----
+  (function(){
+    const frag = document.createDocumentFragment();
+    for(let i=0;i<80;i++){
+      const s = document.createElement('div');
+      s.classList.add('star');
+      const sz = 1+Math.random()*2;
+      Object.assign(s.style, {
+        width: sz+'px', height: sz+'px',
+        left: Math.random()*100+'%',
+        top: Math.random()*100+'%',
+        opacity: 0.4+Math.random()*0.6,
+        animationDuration: (2+Math.random()*3)+'s',
+        animationDelay: (Math.random()*3)+'s',
+      });
+      frag.appendChild(s);
+    }
+    document.getElementById('stars').appendChild(frag);
+  })();
+
+  // ---- LIGHTS ----
+  (function(){
+    const colors = ['#FF4444','#FFD700','#4488FF','#44FF88','#FF88FF'];
+    const bar = document.getElementById('lights-top');
+    for(let i=0;i<22;i++){
+      const wire = document.createElement('div'); wire.classList.add('wire'); bar.appendChild(wire);
+      const wrapper = document.createElement('div');
+      Object.assign(wrapper.style, { display:'flex', flexDirection:'column', alignItems:'center', flexShrink:'0' });
+      const stem = document.createElement('div');
+      Object.assign(stem.style, { width:'2px', height:'8px', background:'rgba(40,40,40,0.9)' });
+      const b = document.createElement('div');
+      b.classList.add('bulb');
+      const c = colors[i%colors.length];
+      b.style.color = c; b.style.background = c;
+      b.style.animationDuration = (1.2+Math.random()*1.5)+'s';
+      b.style.animationDelay = (Math.random()*2.5)+'s';
+      wrapper.appendChild(stem); wrapper.appendChild(b);
+      bar.appendChild(wrapper);
+    }
+    const lastWire = document.createElement('div'); lastWire.classList.add('wire'); bar.appendChild(lastWire);
+  })();
+
+  // ---- COUNTDOWN ----
+  function pad(n){return String(n).padStart(2,'0');}
+  function updateCountdown(){
+    const now = new Date();
+    const y = now.getFullYear();
+    let xmas = new Date(y,11,25,0,0,0);
+    if(now > xmas) xmas = new Date(y+1,11,25,0,0,0);
+    const diff = xmas - now;
+    document.getElementById('cd-days').textContent  = pad(Math.floor(diff/86400000));
+    document.getElementById('cd-hours').textContent = pad(Math.floor((diff%86400000)/3600000));
+    document.getElementById('cd-mins').textContent  = pad(Math.floor((diff%3600000)/60000));
+    document.getElementById('cd-secs').textContent  = pad(Math.floor((diff%60000)/1000));
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // ---- INSPIRATION ----
+  const quotes = [
+    "Kindness is the real Christmas magic. ✨",
+    "Believe in the impossible — that's where miracles live. 🌟",
+    "Every act of kindness helps Santa on his journey. 🎅",
+    "The best gift you can give is a warm heart. ❤️",
+    "Christmas magic is believing before you can see. 🎄",
+    "Be the reason someone smiles today — be an elf! 🧝",
+    "The North Pole believes in YOU! 🌟",
+    "Joy is contagious — spread it everywhere you go! 🎉",
+    "Every child deserves a little Christmas magic. 🎁",
+    "Good things come to those who believe. ⭐",
+  ];
+  const dayIdx = Math.floor((Date.now() - new Date(new Date().getFullYear(),0,0).getTime())/86400000);
+  document.getElementById('inspiration-text').textContent = quotes[dayIdx % quotes.length];
+</script>
+</body>
+</html>
